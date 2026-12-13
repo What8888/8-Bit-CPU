@@ -1,20 +1,11 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+The planned CPU executes 8-bit instructions on four 8-bit registers. An SPI controller will load a program, start execution and read results. The current wrapper contains a temporary adder for simulation.
 
 ## How to test
 
-Explain how to use your project
+For the starter only, drive ui_in with 20 and uio_in with 30. Expect 50 on uo_out. The bidirectional pins remain inputs.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+A microcontroller with an SPI master will be needed for the finished design. Pin assignments are pending.

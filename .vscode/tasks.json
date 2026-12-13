@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "Simulate RTL (Icarus + cocotb)",
+    "type": "shell",
+    "command": "make",
+    "options": {"cwd": "${workspaceFolder}/test"},
+    "group": {"kind": "test", "isDefault": true},
+    "problemMatcher": []
+  }]
+}

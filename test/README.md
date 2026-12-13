@@ -1,47 +1,14 @@
-# Sample testbench for a Tiny Tapeout project
+# Simulation
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
-
-## Setting up
-
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
+From the project root in Linux or WSL with Python 3, GNU Make and Icarus Verilog installed, run the following commands.
 
 ```sh
-make -B
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r test/requirements.txt
+(cd test && make)
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+For the VS Code test task, make sure cocotb-config is on the PATH inherited by VS Code. If using a virtual environment, you can run the shell commands above directly in the integrated terminal.
 
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+The initial test checks only the template adder (20 + 30 = 50). Replace it when integrating the CPU. Test individual blocks, a four-instruction program with dependencies, then SPI load, execute and readback with independent clock phases. Compare the returned bytes with expected register values.

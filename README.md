@@ -1,42 +1,75 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# 8 Bit CPU
 
-# Tiny Tapeout Verilog Project Template
+Digital Tapeout fall capstone • 8-bit instructions and data • one TinyTapeout tile • target 50 MHz (20 ns)
 
-- [Read the documentation for project](docs/info.md)
+**Status** — VS Code starter based on [TinyTapeout’s SKY Verilog template](https://github.com/TinyTapeout/ttsky-verilog-template). The wrapper still runs the example adder. CPU and SPI implementation are pending.
 
-## What is Tiny Tapeout?
+## Working together
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+Open **8 Bit CPU.code-workspace** in VS Code. Follow the [simulation setup](test/README.md), then use **Tasks → Run Test Task** or run `make` from `test/`. Start each change from an updated main branch.
 
-To learn more and get started, visit https://tinytapeout.com.
+```sh
+git switch main
+git pull --ff-only
+git switch -c feature/alu
+```
 
-## Set up your Verilog project
+Replace the branch name with your feature. Commit the RTL and its tests together, push with `git push -u origin HEAD`, and open a pull request. Add each new RTL file under `src/` to both `info.yaml` and `PROJECT_SOURCES` in `test/Makefile`.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Proposed architecture
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+```mermaid
+flowchart TD
+  MCU[Microcontroller] <-->|SPI| SPI[SPI slave and load/execute FSM]
+  SPI -->|load| IM[Instruction memory, at least 4 bytes]
+  SPI -->|run| PC[Program counter]
+  PC --> IM
+  IM --> D[Decoder]
+  D -->|register selects| RF[Four 8-bit registers]
+  RF --> ALU[ALU and shifter]
+  D -->|operation and immediate| ALU
+  ALU --> WB[Writeback mux]
+  RF -->|MOV| WB
+  WB --> RF
+  RF -->|condition| PC
+  D -->|jump offset| PC
+  RF -->|readback| SPI
+```
 
-## Enable GitHub actions to build the results page
+## Draft instruction set
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+Bits 7 through 5 select the operation. The remaining five bits depend on the instruction. The table follows the team whiteboard. JIF takes the remaining opcode provisionally.
 
-## Resources
+| Opcode | Instruction | [4:3] | [2:1] | [0] | Proposed write |
+| --- | --- | --- | --- | --- | --- |
+| 000 | ADD | A | B | M | R0 |
+| 001 | SUB | A | B | M | R0 |
+| 010 | XOR | A | B | M | R0 |
+| 011 | OR | A | B | M | R0 |
+| 100 | MOV | source | destination | TBD | destination |
+| 101 | SHL | register | amount[2:1] | amount[0] | same register |
+| 110 | SHR | register | amount[2:1] | amount[0] | same register |
+| 111 | JIF | condition register | offset[2:1] | offset[0] | PC only |
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+Two-bit register indices select R0 through R3. For example, if M=0 selects register operands, ADD R1, R2 encodes as `000 01 10 0` (0x0C) and writes the low byte of R1 + R2 to R0.
 
-## What next?
+### Decisions before integration
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+- Agree on M polarity, immediate extension, MOV bit 0 and how to seed nonzero values after reset.
+- Confirm R0 writeback for arithmetic, shift direction semantics and whether AND is expected (the brief lists addition twice).
+- Define JIF condition, offset base, PC increment and end-of-program behavior.
+- Agree on SPI pins, bit order, clock mode, synchronization, load/execute command and readback order.
+
+## Suggested work split
+
+| Area | First milestone |
+| --- | --- |
+| Datapath | ALU, shifter, register file and writeback tests |
+| Control | Fetch, decode, PC and instruction storage for at least four instructions |
+| SPI | Load a program, enable execution and return results over SPI |
+| Verification | Check a dependent four-instruction program, then repeat through SPI |
+| Physical design | Run LibreLane and inspect timing and area after integration |
+
+## Physical results
+
+Pending implementation. Record area, power, worst and total negative slack, failing endpoints, setup and hold at each corner, hold buffers and annotated layout here before submission.
