@@ -19,7 +19,7 @@ module ctrl_unit (
 
     logic m;
 
-    logic [2:0] op
+    logic [2:0] op;
 
 
     typedef enum logic [2:0] {
