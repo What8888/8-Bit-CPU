@@ -19,17 +19,14 @@ module ctrl_unit (
 
     logic m;
 
-    logic [2:0] op;
-
-
     typedef enum logic [2:0] {
         ADD = 3'd0,
         SUB = 3'd1,
-        XOR = 3'd2,
-        OR  = 3'd3,
-        MOV = 3'd4,
-        SHL = 3'd5,
-        SHR = 3'd6,
+        OR  = 3'd2,
+        XOR = 3'd3,
+        SHL = 3'd4,
+        SHR = 3'd5,
+        MOV = 3'd6,
         JIF = 3'd7
     } opcode_t;
 
